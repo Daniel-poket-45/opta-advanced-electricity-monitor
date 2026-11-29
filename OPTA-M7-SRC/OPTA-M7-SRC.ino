@@ -1,28 +1,52 @@
 #include <STM32RTC.h>
 #include <cstdint.h>
 #include <string.h>
+#include <Ethernet.h>
+#include <BlockDevice.h>
+#include <MBRBlockDevice.h>
+#include <LittleFileSystem.h>
 
 namespace scheduler{
   
+    /**
+    * @brief Instaciador de controlador de contexto de tarefas
+    * @details ao você instanciar isso, por favor se atente a não utilizar para duas tarefas, é uma instância para cada tarefa, por favo respeite isso
+    */
     class LogicalTimedThread{
     private:
         unsigned long last_time;
         unsigned long interval;
 
     public:
+        /**
+        * @brief Construtor, só pede o intervalo que a tarefa será executada
+        * @details A cada chamada da função ready() é feito o cálculo automático de defirença de tempo, atente-se ao travamento da placa pois pode atrapalha ro tempo de execussão
+        * @param[in] É o tempo de intervalo da atual tarefa que você vai executar continuamente
+        */
         LogicalTimedThread(unsigned long interval){
             this->last_time = millis();
             this->interval = interval;
         }
 
+        /**
+        * @brief Essa função só serve pra retornar o tempo atual :)
+        */
         unsigned long get_current_time(){
             return millis();
         }
 
+        /**
+        * @brief Essa função só serve pra retornar o último tempo calculado
+        */
         unsigned long get_last_time(){
             return last_time;
         }
 
+        /**
+        * @brief Verifica se o intervalo de tempo entre execussão da tarefa dito no construtor foi atingido
+        * @details se for atingido retorna ture se não false, ela também atualiza a variável de private: mlast_time
+        * @return bool
+        */
         bool ready(){
             unsigned long now = millis();
 
@@ -49,6 +73,10 @@ namespace chronos{
     const uint8_t NOV = 11;
     const uint8_t DEC = 12;
 
+    /**
+    * @brief Implementação personalizada com RTC e NTP da std::chronos
+    * @details Gerencia completamente data e hora e o componente RTC, deve ser instanciada somente UMA ÚNICA VEZ
+    */
     class Date{
     private:
         STM32RTC& rtc = STM32RTC::getInstance();
@@ -277,9 +305,14 @@ namespace chronos{
     };
 }
 
-//TODO
+/**
+* @brief Variáveis e funções de controle do shell do padrão C
+* @details Cuidado, aqui gerencia-se o sistema de usuários, permissões de alteração via comunicação Serial para evitar UARTSPOOFING e login e controle via navegador, todas as funções que um usuário pode executar ficam neste namespace
+*/
 namespace shell{
     String USER = "serial";
+    String USERS = {"serial", "root", "http"};
+    String PASSWORDS = {"", "root", "http"};
     String HOSTNAME = "OPTA";
     char PERMISSION = '#'; //# = Administrador e $ = usuário padrão
     String shell_string = USER + "@" + HOSTNAME + "~" + String(PERMISSION) + ">> ";
@@ -289,7 +322,7 @@ namespace shell{
     }
   
     void change_user(String new_user){
-    USER = new_user;
+        USER = new_user;
         update_shell();
     }
   
@@ -299,11 +332,15 @@ namespace shell{
     }
   
     void change_permission(char new_permission){
-    PERMISSION = new_permission;
+        PERMISSION = new_permission;
         update_shell();
     }
   
-    void command_parser(){
+    /**
+    * @brief Parseador de comandos global, engloba as funções que chegam pelo navegador
+    * @details Aqui é a máquina de estado de execussão de outras tarefas, leituras, consultas ao banco de dados e todos os comandos do sistema de usuário
+    */
+    void command_parser(String command_line){
         //TODO
     }
 }
@@ -311,7 +348,7 @@ namespace shell{
 namespace log{
     //níveis de debug disponíveis
     enum class LOG_LEVEL : uint8_t{
-    DEBUG = 4,
+        DEBUG = 4,
         INFO = 3,
         WARNING = 2,
         ERROR = 1,
@@ -428,15 +465,22 @@ protected:
     constexpr uint8_t MODBUS_ADDRESS;
 }
 
-scheduler::LogicalTimedThread imp(250);
+//Orquestrador de tarefas
+scheduler::LogicalTimedThread task_manager(250);
 
 void setup(){
     Serial.begin(115200);
     pinMode(LED_BUILTIN, OUTPUT);
+
+    //inicialização do Little File System
+    if(!LittleFS.begin(true)){
+        Serial.println("Erro fatal ao montar o LittleFS"d);
+        return;
+    }
 }
 
 void loop(){
-    if(imp.ready()){
+    if(task_manager.ready()){
         Serial.println("impresso a cada 1s");
         (digitalRead(LED_BUILTIN) == HIGH) ? digitalWrite(LED_BUILTIN, LOW) : digitalWrite(LED_BUILTIN, HIGH);
     }
