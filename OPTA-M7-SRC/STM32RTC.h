@@ -1,6 +1,6 @@
 //reconstrução da biblioteca original da STM
-#pragma once
-
+//Porque este arquivo existe? o Mbed OS entra em race condition com a arduino core, por isso reconstruí
+//Facilitar a vida do programador futuro, não edite este arquivo em hipótese alguma
 #include <Arduino.h>
 #include <mbed_mktime.h>
 #include <time.h>
