@@ -419,3 +419,242 @@ void printUint(String label, uint16_t n)
 | `uint16_t` | `getSoftwareReference`, `getHardwareReference` | O próprio retorno é o valor; erro = `INVALID_DATA` (após conversão para `int16_t`). |
 | `Measure` | Todas as demais leituras (energia, tensão, corrente, potência, contadores, THD, etc.) | Verifique `isReadError()` e use `toFloat()` (ou `mantissa()` e `exponent()`). |
 | `void` | `setup`, `loop`, `printMeasure`, `printUint` | Não retornam valor. |
+
+
+
+
+
+
+
+
+
+
+
+# Documentação complementar – Potência por fase e fator de potência (Finder 7M)
+
+Este documento **complementa** a documentação principal do medidor **Finder 7M** (leitura via Modbus/RS485 com a biblioteca `Finder7M.h`). Ele segue o mesmo padrão e **continua a numeração** das seções (a documentação principal vai até a seção 14), para que os dois arquivos possam ser unidos depois, se você quiser.
+
+Aqui estão documentadas apenas as funções **novas**: potência ativa, reativa e aparente **por fase**, e **fator de potência** (total e por fase). As funções `setup` e `loop` dos sketches de exemplo não foram documentadas.
+
+> **Observação importante:** assim como na documentação principal, o arquivo `Finder7M.h` não foi fornecido. O que está descrito abaixo foi deduzido pelo **uso** das funções nos sketches (nomes, parâmetros e métodos chamados). Os pontos incertos estão sinalizados com ⚠️ e devem ser confirmados no header da biblioteca e no mapa de registradores Modbus do 7M.
+
+> **Pré-requisito:** a explicação do tipo `Measure` (mantissa, expoente, `toFloat()`, `isReadError()`, `getErrorCode()`) está na **seção 3** da documentação principal e vale para as funções da seção 16 deste documento.
+
+---
+
+## Índice
+
+15. [Novos objetos, tipos e constantes](#15-novos-objetos-tipos-e-constantes)
+16. [Medição de potência por fase](#16-medição-de-potência-por-fase)
+17. [Medição de fator de potência](#17-medição-de-fator-de-potência)
+18. [Como ler o valor de um `PowerFactorMeasure`](#18-como-ler-o-valor-de-um-powerfactormeasure)
+19. [Função auxiliar do sketch (`printPFMeasure`)](#19-função-auxiliar-do-sketch)
+20. [Resumo rápido dos tipos de retorno](#20-resumo-rápido-dos-tipos-de-retorno)
+
+---
+
+## 15. Novos objetos, tipos e constantes
+
+### Tipos próprios da biblioteca
+
+| Tipo | Usado em | Descrição |
+|---|---|---|
+| `PowerFactorMeasure` | `getPowerFactorTotal`, `getPowerFactorPhase1`, `getPowerFactorPhase2`, `getPowerFactorPhase3` | Classe que guarda o fator de potência no formato **mantissa × 10^expoente**, mais o estado de erro da leitura **e** a indicação de sentido (importação/exportação) e de natureza da carga (indutiva/capacitiva). Detalhada na [seção 18](#18-como-ler-o-valor-de-um-powerfactormeasure). ⚠️ Não dá para saber, só pelo sketch, se ela herda de `Measure` ou se é uma classe separada que oferece os mesmos métodos. |
+
+### Constantes declaradas no sketch de fator de potência
+
+| Nome | Tipo | Valor | Descrição |
+|---|---|---|---|
+| `REG_PF_T` | `constexpr uint8_t` | `164` | Endereço do registrador Modbus do **fator de potência total**. |
+| `REG_PF_L1` | `constexpr uint8_t` | `166` | Endereço do registrador Modbus do **fator de potência da fase 1**. |
+
+> **Atenção:** essas duas constantes são **declaradas, mas não são usadas** em nenhum lugar do sketch. As funções da biblioteca já sabem qual registrador ler, então elas servem apenas como referência (ou sobra de uma versão anterior do código). ⚠️ A diferença de 2 entre `164` e `166` sugere que cada fator de potência ocupa 2 registradores (por exemplo, mantissa e expoente), mas isso é uma dedução; confirme no mapa Modbus do 7M.
+>
+> Outro detalhe: o tipo é `uint8_t` (máximo 255). Se um dia você precisar usar endereços de registradores acima de 255, troque para `uint16_t`.
+
+### Novos códigos de erro
+
+Além de `INVALID_MANTISSA`, `INVALID_EXPONENT` e `INVALID_READ` (já descritos na documentação principal, seção 2), o `PowerFactorMeasure` tem dois códigos próprios:
+
+| Nome | Tipo | Descrição |
+|---|---|---|
+| `INVALID_IMPORT_BITMASK` | código de erro | O byte lido que indica **importação/exportação** não é nem `0x00` nem `0xFF`. Ou seja, o dado veio corrompido ou em formato inesperado. |
+| `INVALID_INDUCTIVE_BITMASK` | código de erro | O byte lido que indica **indutivo/capacitivo** não é nem `0x00` nem `0xFF`. |
+
+---
+
+## 16. Medição de potência por fase
+
+Estas funções complementam as de potência **total** da seção 10 da documentação principal. Todas têm a mesma assinatura:
+
+```cpp
+Measure getXxxPowerPhaseN(uint8_t address)
+```
+
+| Item | Descrição |
+|---|---|
+| **Retorno** | `Measure` (ver seção 3 da documentação principal). Use `toFloat()` para obter o valor. |
+| **Parâmetros** | `address` (`uint8_t`): endereço Modbus do medidor. |
+
+### Potência ativa por fase
+
+| Função | Grandeza | Unidade usual ⚠️ |
+|---|---|---|
+| `getActivePowerPhase1` | Potência ativa da fase 1 | W |
+| `getActivePowerPhase2` | Potência ativa da fase 2 | W |
+| `getActivePowerPhase3` | Potência ativa da fase 3 | W |
+
+### Potência reativa por fase
+
+| Função | Grandeza | Unidade usual ⚠️ |
+|---|---|---|
+| `getReactivePowerPhase1` | Potência reativa da fase 1 | var |
+| `getReactivePowerPhase2` | Potência reativa da fase 2 | var |
+| `getReactivePowerPhase3` | Potência reativa da fase 3 | var |
+
+### Potência aparente por fase
+
+| Função | Grandeza | Unidade usual ⚠️ |
+|---|---|---|
+| `getApparentPowerPhase1` | Potência aparente da fase 1 | VA |
+| `getApparentPowerPhase2` | Potência aparente da fase 2 | VA |
+| `getApparentPowerPhase3` | Potência aparente da fase 3 | VA |
+
+### Exemplo: pegar o valor como `float`
+
+```cpp
+Measure p1 = f7m.getActivePowerPhase1(MODBUS_7M_ADDRESS);
+
+if (!p1.isReadError())
+{
+    float potencia = p1.toFloat();   // potência ativa da fase 1
+    Serial.println(potencia);
+}
+else
+{
+    Serial.println("Falha na leitura, código " + String(p1.getErrorCode()));
+}
+```
+
+> **Cuidado:** no sketch de exemplo, `toFloat()` é chamado **sem** verificar `isReadError()`. Se a leitura falhar, o valor impresso não é confiável. Em código que grava ou usa o dado (por exemplo, em banco de dados), sempre verifique `isReadError()` antes.
+
+---
+
+## 17. Medição de fator de potência
+
+Todas as funções têm a mesma assinatura:
+
+```cpp
+PowerFactorMeasure getPowerFactorXxx(uint8_t address)
+```
+
+| Item | Descrição |
+|---|---|
+| **Retorno** | `PowerFactorMeasure` (ver [seção 18](#18-como-ler-o-valor-de-um-powerfactormeasure)). **Não é** um `Measure` comum: além do valor, ele informa o sentido do fluxo e a natureza da carga. |
+| **Parâmetros** | `address` (`uint8_t`): endereço Modbus do medidor. |
+
+| Função | Grandeza |
+|---|---|
+| `getPowerFactorTotal` | Fator de potência **total** (trifásico) |
+| `getPowerFactorPhase1` | Fator de potência da fase 1 |
+| `getPowerFactorPhase2` | Fator de potência da fase 2 |
+| `getPowerFactorPhase3` | Fator de potência da fase 3 |
+
+> O fator de potência é adimensional (não tem unidade).
+
+---
+
+## 18. Como ler o valor de um `PowerFactorMeasure`
+
+O `PowerFactorMeasure` **não é um tipo padrão da linguagem**. Assim como o `Measure`, ele guarda o valor em **mantissa × 10^expoente**, mas acrescenta informações sobre o sentido e a natureza da carga.
+
+```
+valor do fator de potência = mantissa × 10^expoente
+```
+
+### Métodos do `PowerFactorMeasure`
+
+| Método | Retorno | Descrição |
+|---|---|---|
+| `m.mantissa()` | `int32_t` | Parte inteira significativa do valor. |
+| `m.exponent()` | `int32_t` | Potência de 10 que multiplica a mantissa (pode ser negativa). |
+| `m.toFloat()` | `float` | Converte para número decimal comum (aplica `mantissa × 10^expoente`). É o método que você normalmente quer usar para o valor. |
+| `m.isImport()` | `bool` | `true` se o fluxo de energia é de **importação** (consumo). |
+| `m.isExport()` | `bool` | `true` se o fluxo de energia é de **exportação** (geração/injeção). |
+| `m.isInductive()` | `bool` | `true` se a carga é **indutiva** (corrente atrasada em relação à tensão). |
+| `m.isCapacitative()` | `bool` | `true` se a carga é **capacitiva** (corrente adiantada em relação à tensão). |
+| `m.isReadError()` | `bool` | `true` se a leitura falhou. **Sempre verifique antes de usar o valor.** |
+| `m.getErrorCode()` | `uint8_t` | Código do erro. Só faz sentido quando `isReadError()` é `true`. |
+
+> ⚠️ Pelo uso nos sketches, `isImport()`/`isExport()` e `isInductive()`/`isCapacitative()` parecem ser pares **complementares** (um é o contrário do outro). Confirme no header. Também confirme se o `toFloat()` já devolve o fator de potência **com sinal** ou apenas o módulo; nesse caso, o sentido ficaria só nos métodos `isImport()`/`isExport()`. Um teste simples com uma carga conhecida (por exemplo, uma carga resistiva e uma indutiva) responde as duas dúvidas.
+
+### Códigos de erro (`getErrorCode()`)
+
+| Código | Significado |
+|---|---|
+| `INVALID_MANTISSA` | Falha ao ler a mantissa. |
+| `INVALID_EXPONENT` | Falha ao ler o expoente. |
+| `INVALID_READ` | Falha geral de leitura (sem resposta, CRC inválido, etc.). |
+| `INVALID_IMPORT_BITMASK` | Byte de importação/exportação diferente de `0x00` e `0xFF`. |
+| `INVALID_INDUCTIVE_BITMASK` | Byte de indutivo/capacitivo diferente de `0x00` e `0xFF`. |
+
+### Exemplo: pegar o valor e as indicações
+
+```cpp
+PowerFactorMeasure pf = f7m.getPowerFactorTotal(MODBUS_7M_ADDRESS);
+
+if (!pf.isReadError())
+{
+    float fp        = pf.toFloat();          // valor do fator de potência
+    bool  importando = pf.isImport();        // true = consumindo, false = exportando
+    bool  indutivo   = pf.isInductive();     // true = indutivo, false = capacitivo
+
+    Serial.println("FP = " + String(fp) +
+                   (importando ? " (import)" : " (export)") +
+                   (indutivo   ? " (indutivo)" : " (capacitivo)"));
+}
+else
+{
+    Serial.println("Falha na leitura, código " + String(pf.getErrorCode()));
+}
+```
+
+---
+
+## 19. Função auxiliar do sketch
+
+Esta função **não é da biblioteca**: foi escrita no próprio sketch para imprimir resultados.
+
+> A função `printMeasure` também aparece neste sketch, mas é idêntica à da documentação principal (seção 14), e aqui ela está **definida e não é chamada**. Por isso só a `printPFMeasure` é documentada.
+
+### `printPFMeasure`
+
+```cpp
+void printPFMeasure(String label, PowerFactorMeasure m)
+```
+
+| Item | Descrição |
+|---|---|
+| **Retorno** | `void` |
+| **Parâmetros** | `label` (`String`): nome da grandeza a ser impresso.<br>`m` (`PowerFactorMeasure`): fator de potência lido do medidor. |
+| **Descrição** | Se a leitura foi válida, imprime `label = [ isImport=..., isExport=..., isInductive=..., isCapacitative=..., mantissa=..., exponent=..., float=... ]`. Se `m.isReadError()` for `true`, imprime uma mensagem conforme o código de erro. |
+
+Tratamento de erro interno:
+
+| `m.getErrorCode()` | Mensagem impressa |
+|---|---|
+| `INVALID_MANTISSA` | `error while reading mantissa!` |
+| `INVALID_EXPONENT` | `error while reading exponent!` |
+| `INVALID_READ` | `read error!` |
+| `INVALID_IMPORT_BITMASK` | `error, read import/export bitmask is not 0x00 nor 0xFF!` |
+| `INVALID_INDUCTIVE_BITMASK` | `error, read inductive/capacitative bitmask is not 0x00 nor 0xFF!` |
+
+---
+
+## 20. Resumo rápido dos tipos de retorno
+
+| Tipo de retorno | Funções | Como obter o valor |
+|---|---|---|
+| `Measure` | `getActivePowerPhase1/2/3`, `getReactivePowerPhase1/2/3`, `getApparentPowerPhase1/2/3` | Verifique `isReadError()` e use `toFloat()` (ou `mantissa()` e `exponent()`). |
+| `PowerFactorMeasure` | `getPowerFactorTotal`, `getPowerFactorPhase1/2/3` | Verifique `isReadError()` e use `toFloat()` para o valor; use `isImport()`/`isExport()` e `isInductive()`/`isCapacitative()` para o sentido e a natureza da carga. |
+| `void` | `printPFMeasure` | Não retorna valor. |
