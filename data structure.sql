@@ -44,16 +44,18 @@ CREATE TABLE IF NOT EXISTS dados_armazenados (
     corrente_l1 REAL,               -- Corrente da fase 1
     corrente_l2 REAL,               -- Corrente da fase 2
     corrente_l3 REAL,               -- Corrente da fase 3
+
+    -- Potência e frequência total
+    potencia_reativa_total REAL,    -- var
+    potencia_aparente_total REAL,   -- VA
+    fator_potencia_total REAL,      -- cos(phi)
+    frequencia REAL,                -- Hz
     
     -- Potências ativas e Fator de Potência
     potencia_ativa_total REAL,      -- W ou kW
     potencia_ativa_l1 REAL,         -- Potência da fase 1
     potencia_ativa_l2 REAL,         -- Potência da fase 2
     potencia_ativa_l3 REAL,         -- Potência da fase 3
-    potencia_reativa_total REAL,    -- var
-    potencia_aparente_total REAL,   -- VA
-    fator_potencia_total REAL,      -- cos(phi)
-    frequencia REAL,                -- Hz
 
     -- Potências reativas por fase (var)
     potencia_reativa_l1 REAL,       -- Potência reativa da fase 1
