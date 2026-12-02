@@ -443,9 +443,24 @@ namespace log{
 class modbusSensor{
 public:
     //construtor
-    //função inicializadora de objeto
-    //função de definição de endereço modbus
-    //destrutor
+    modbusSensor(uint8_t address, uint32_t baudrate, String name, String location, uint8_t attempts){
+      this->attempts = (attempts != NULL && attempts != 0) attempts : this->attempts;
+      this->sensor_name = name;
+      this->sensor_location = location;
+      this->MODBUS_ADDRESS = address;
+      this->RTU_BAUDRATE = baudrate;
+    }
+
+    //verifica se o init do RTU foi bem sucedido
+    bool isReady(){
+      if(sensor.init(RTU_BAUDRATE)){
+        log::print("Integrated RTU initializaed", "NOTHING", LOG_LEVEL::DEBUG);
+        return true;
+      }else{
+        log::print("Integrated RTU can't initialize", "FISICAL ERROR!", LOG_LEVEL::FATAL);
+        return false;
+      }
+    }
 
     sensor.getVoltagePhase1(MODBUS_ADDRESS).toFloat();
 
@@ -453,14 +468,17 @@ public:
 
     sensor.getVoltagePhase3(MODBUS_ADDRESS).toFloat();
 
-
-protected:
+private:
+    //baudrate do RTU
+    uint32_t RTU_BAUDRATE;
     //objeto de sensor
-    Finder7M sensor;
+    Finder7M sensor; //TODO
     //variável nome
     String sensor_name;
     //variável localização
     String sensor_location;
+    //número de tentativas de leitura/escrita antes de retorno de erro
+    uint8_t attempts=3;
     //variável endereço modbus
     constexpr uint8_t MODBUS_ADDRESS;
 }
