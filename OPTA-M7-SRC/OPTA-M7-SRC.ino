@@ -5,6 +5,7 @@
 #include <BlockDevice.h>
 #include <MBRBlockDevice.h>
 #include <LittleFileSystem.h>
+#include <cmath>
 
 namespace scheduler{
   
@@ -462,11 +463,321 @@ public:
       }
     }
 
-    sensor.getVoltagePhase1(MODBUS_ADDRESS).toFloat();
+    // Tensões (V)
 
-    sensor.getVoltagePhase2(MODBUS_ADDRESS).toFloat();
+    double getVoltagePhase1(){
+        Measure m = sensor.getVoltagePhase1(MODBUS_ADDRESS, attempts);
 
-    sensor.getVoltagePhase3(MODBUS_ADDRESS).toFloat();
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getVoltagePhase2(){
+        Measure m = sensor.getVoltagePhase2(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+    
+    double getVoltagePhase3(){
+        Measure m = sensor.getVoltagePhase3(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Tensão entre fases (Vlx a Vly)
+
+    double getVoltagePhase12(){
+        Measure m = sensor.getVoltagePhase12(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getVoltagePhase23(){
+        Measure m = sensor.getVoltagePhase23(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getVoltagePhase31(){
+        Measure m = sensor.getVoltagePhase31(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Correntes (A)
+
+    double getCurrentPhase1(){
+        Measure m = sensor.getCurrentPhase1(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getCurrentPhase2(){
+        Measure m = sensor.getCurrentPhase2(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getCurrentPhase2(){
+        Measure m = sensor.getCurrentPhase2(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Potência e frequência total
+
+    double getReactivePowerTotal(){
+        Measure m = sensor.getReactivePowerTotal(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getApparentPowerTotal(){
+        Measure m = sensor.getApparentPowerTotal(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getPowerFactorTotal(){
+        Measure m = sensor.getPowerFactorTotal(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getFrequency(){
+        Measure m = sensor.getFrequency(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Potências ativas e Fator de Potência
+
+    double getActivePowerTotal(){
+        Measure m = sensor.getActivePowerTotal(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getActivePowerPhase1(){
+        Measure m = sensor.getActivePowerPhase1(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getActivePowerPhase2(){
+        Measure m = sensor.getActivePowerPhase2(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getActivePowerPhase3(){
+        Measure m = sensor.getActivePowerPhase3(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Potências reativas por fase (var)
+    
+    double getReactivePowerPhase1(){
+        Measure m = sensor.getReactivePowerPhase1(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getReactivePowerPhase2(){
+        Measure m = sensor.getReactivePowerPhase2(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getReactivePowerPhase3(){
+        Measure m = sensor.getReactivePowerPhase3(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Potências aparentes por fase (va)
+
+    double getApparentPowerPhase1(){
+        Measure m = sensor.getApparentPowerPhase1(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getApparentPowerPhase2(){
+        Measure m = sensor.getApparentPowerPhase2(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getApparentPowerPhase3(){
+        Measure m = sensor.getApparentPowerPhase3(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Distorção Harmônica Total das Tensões (%)
+
+    double getVoltagePhase1THD(){
+        Measure m = sensor.getVoltagePhase1THD(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getVoltagePhase2THD(){
+        Measure m = sensor.getVoltagePhase2THD(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getVoltagePhase3THD(){
+        Measure m = sensor.getVoltagePhase3THD(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Distorção Harmônica Total das Correntes (%)
+
+    double getCurrentPhase1THD(){
+        Measure m = sensor.getCurrentPhase1THD(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getCurrentPhase2THD(){
+        Measure m = sensor.getCurrentPhase2THD(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    double getCurrentPhase3THD(){
+        Measure m = sensor.getCurrentPhase3THD(MODBUS_ADDRESS, attempts);
+
+        if(m.isReadError()){
+            return NAN;
+        }
+
+        return (double)m.mantissa() * pow(10.0, m.exponent());
+    }
+
+    // Totalizadores de Energia
+    /*
+    energia_ativa_importada REAL,   -- kWh
+    energia_ativa_exportada REAL,   -- kWh
+    energia_reativa_total REAL,     -- kvarh
+    tarifa_ativa INTEGER,           -- Coeficiente de tarifa ativa
+    */
 
 private:
     //baudrate do RTU
