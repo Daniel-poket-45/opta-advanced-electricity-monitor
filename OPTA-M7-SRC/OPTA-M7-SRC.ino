@@ -1,17 +1,18 @@
 #include <STM32RTC.h>
-#include <cstdint.h>
+#include <cstdint>
 #include <string.h>
 #include <Ethernet.h>
 #include <BlockDevice.h>
 #include <MBRBlockDevice.h>
 #include <LittleFileSystem.h>
 #include <cmath>
+#include <Finder7M.h>
 
 namespace scheduler{
   
     /**
     * @brief Instaciador de controlador de contexto de tarefas
-    * @details ao você instanciar isso, por favor se atente a não utilizar para duas tarefas, é uma instância para cada tarefa, por favo respeite isso
+    * @details ao você instanciar isso, por favor se atente a não utilizar para duas tarefas, é uma instância para cada tarefa, por favor respeite isso
     */
     class LogicalTimedThread{
     private:
@@ -97,19 +98,19 @@ namespace chronos{
                 if((rtc.getYear() % 4 == 0 && rtc.getYear() % 100 != 0) || (rtc.getYear() % 400 == 0)){
                     if(day > 0 && day <= 29){
                         rtc.setDay(day);  
-                        log::print("Day changed to: ", rtc.getDay(), log::LOG_LEVEL::WARNING);
+                        log::print("Day changed to: ", String(rtc.getDay()), log::LOG_LEVEL::WARNING);
                         return true;
                     }else{
-                        log::print("Day not changed! The day must be greater than zero and less than 29 for February in leap years - INCORRECT DAY: ", day, log::LOG_LEVEL::ERROR);
+                        log::print("Day not changed! The day must be greater than zero and less than 29 for February in leap years - INCORRECT DAY: ", String(day), log::LOG_LEVEL::ERROR);
                         return false;
                     }
                 }else{ //caso não for bissexto
                     if(day > 0 && day <= 28){
                         rtc.setDay(day);    
-                        log::print("Day changed to: ", rtc.getDay(), log::LOG_LEVEL::WARNING);
+                        log::print("Day changed to: ", String(rtc.getDay()), log::LOG_LEVEL::WARNING);
                         return true;
                     }else{
-                        log::print("Day not changed! The day must be greater than zero and less than 28 in February - INCORRECT DAY: ", day, log::LOG_LEVEL::ERROR);
+                        log::print("Day not changed! The day must be greater than zero and less than 28 in February - INCORRECT DAY: ", String(day), log::LOG_LEVEL::ERROR);
                         return false;
                     }
                 }
@@ -118,10 +119,10 @@ namespace chronos{
             }else if(rtc.getMonth() == JAN || rtc.getMonth() == MAR || rtc.getMonth() == MAY || rtc.getMonth() == JUL || rtc.getMonth() == AUG || rtc.getMonth() == OCT || rtc.getMonth() == DEC){
                 if(day > 0 && day <=31){
                     rtc.setDay(day);
-                    log::print("Day changed to: ", rtc.getDay(), log::LOG_LEVEL::WARNING);
+                    log::print("Day changed to: ", String(rtc.getDay()), log::LOG_LEVEL::WARNING);
                     return true;
                 }else{
-                    log::print("Day not changed! The day must be greater than zero and less than 31 for the months of January, March, May, July, August, October, and December. - INCORRECT DAY: ", day, log::LOG_LEVEL::ERROR);
+                    log::print("Day not changed! The day must be greater than zero and less than 31 for the months of January, March, May, July, August, October, and December. - INCORRECT DAY: ", String(day), log::LOG_LEVEL::ERROR);
                     return false;
                 }
                 
@@ -132,14 +133,14 @@ namespace chronos{
                     log::print("Day changed to: ", rtc.getDay(), log::LOG_LEVEL::WARNING);
                     return true;
                 }else{
-                    log::print("Day not changed! The day must be greater than zero and less than 31 for the months of April, June, September, and November. - INCORRECT DAY: ", day, log::LOG_LEVEL::ERROR);
+                    log::print("Day not changed! The day must be greater than zero and less than 31 for the months of April, June, September, and November. - INCORRECT DAY: ", String(day), log::LOG_LEVEL::ERROR);
                 return false;
                 }
                 
             //caso digitou um número inválido
             }else{
                 rtc.setDay(1);
-                log::print("Set day failed, fallbacking to day 1... - INCORRECT DAY: ", day, log::LOG_LEVEL::ERROR);
+                log::print("Set day failed, fallbacking to day 1... - INCORRECT DAY: ", String(day), log::LOG_LEVEL::ERROR);
                 return false;
             }
         }
@@ -153,9 +154,9 @@ namespace chronos{
                 if(((rtc.getYear() + 2000) % 4 == 0 && (rtc.getYear() + 2000) % 100 != 0) || ((rtc.getYear() + 2000) % 400 == 0)){
                     if(rtc.getDay() > 29){
                         rtc.setDay(29);
-                        log::print("Set month incongruence, fallbacking to day 29... - Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                        log::print("Set month incongruence, fallbacking to day 29... - Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                     }else{
-                        log::print("Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                        log::print("Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                     }
 
                     rtc.setMonth(month);
@@ -164,9 +165,9 @@ namespace chronos{
                 }else{ //se não for ano bissexto
                     if(rtc.getDay() > 28){
                         rtc.setDay(28);
-                        log::print("Set month incongruence, fallbacking to day 28... - Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                        log::print("Set month incongruence, fallbacking to day 28... - Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                     }else{
-                        log::print("Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                        log::print("Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                     }
 
                     rtc.setMonth(month);
@@ -179,9 +180,9 @@ namespace chronos{
                 if(rtc.getDay() == 0 || rtc.getDay() > 31){
                     rtc.setDay(1);
 
-                    log::print("Set month incongruence, fallbacking to day 1... - Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                    log::print("Set month incongruence, fallbacking to day 1... - Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                 }else{
-                    log::print("Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                    log::print("Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                 }
 
                 rtc.setMonth(month);
@@ -193,9 +194,9 @@ namespace chronos{
                 if(rtc.getDay() == 0 || rtc.getDay() > 30){
                     rtc.setDay(1);
 
-                    log::print("Set month incongruence, fallbacking to day 1... - Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                    log::print("Set month incongruence, fallbacking to day 1... - Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                 }else{
-                    log::print("Month changed to: ", month, log::LOG_LEVEL::WARNING);
+                    log::print("Month changed to: ", String(month), log::LOG_LEVEL::WARNING);
                 }
 
                 rtc.setMonth(month);
@@ -206,7 +207,7 @@ namespace chronos{
         }else{
             rtc.setMonth(1);
 
-            log::print("Set month failed, fallbacking to month 1... The month must be between 1 and 12 - INCORRECT MONTH: ", month, log::LOG_LEVEL::ERROR);
+            log::print("Set month failed, fallbacking to month 1... The month must be between 1 and 12 - INCORRECT MONTH: ", String(month), log::LOG_LEVEL::ERROR);
 
             return false;
         }
@@ -225,7 +226,7 @@ namespace chronos{
                 if(!((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0))){
                     rtc.setDay(28);
 
-                    log::print("Year changed with date incongruence, fallbacking day 29 to day 28... New year: ",year,log::LOG_LEVEL::WARNING);
+                    log::print("Year changed with date incongruence, fallbacking day 29 to day 28... New year: ", String(year), log::LOG_LEVEL::WARNING);
                 }
             }
             
@@ -235,11 +236,11 @@ namespace chronos{
         
         bool set_hour(uint8_t hour){
             if(hour >= 0 && hour <= 23){
-                log::print("Hour changed to: ", hour, log::LOG_LEVEL::WARNING);
+                log::print("Hour changed to: ", String(hour), log::LOG_LEVEL::WARNING);
                 rtc.setHours(hour);
                 return true;
             }else{
-                log::print("Set hour failed, fallbacking to hour 0... The hour must be between 0 and 23 - INCORRECT HOUR: ", hour, log::LOG_LEVEL::ERROR);
+                log::print("Set hour failed, fallbacking to hour 0... The hour must be between 0 and 23 - INCORRECT HOUR: ", String(hour), log::LOG_LEVEL::ERROR);
                 rtc.setHours(00);
                 return false;
             }
@@ -247,11 +248,11 @@ namespace chronos{
 
         bool set_minute(uint8_t minute){
             if(minute >= 0 && minute <= 59){
-                log::print("Minute changed to: ", minute, log::LOG_LEVEL::WARNING);
+                log::print("Minute changed to: ", String(minute), log::LOG_LEVEL::WARNING);
                 rtc.setMinutes(minute);
                 return true;
             }else{
-                log::print("Set minute failed, fallbacking to minute 00... The minute must be between 00 and 59 - INCORRECT MINUTE: ", minute, log::LOG_LEVEL::ERROR);
+                log::print("Set minute failed, fallbacking to minute 00... The minute must be between 00 and 59 - INCORRECT MINUTE: ", String(minute), log::LOG_LEVEL::ERROR);
                 rtc.setMinutes(00);
                 return false;
             }
@@ -259,11 +260,11 @@ namespace chronos{
 
         bool set_second(uint8_t second){
             if(second >= 0 && second <= 59){
-                log::print("Second changed to: ", second, log::LOG_LEVEL::WARNING);
+                log::print("Second changed to: ", String(second), log::LOG_LEVEL::WARNING);
                 rtc.setSeconds(second);
                 return true;
             }else{
-                log::print("Set second failed, fallbacking to second 00... The second must be between 00 and 59 - INCORRECT SECOND: ", second, log::LOG_LEVEL::ERROR);
+                log::print("Set second failed, fallbacking to second 00... The second must be between 00 and 59 - INCORRECT SECOND: ", String(second), log::LOG_LEVEL::ERROR);
                 rtc.setSeconds(00);
                 return false;
             }
@@ -312,8 +313,8 @@ namespace chronos{
 */
 namespace shell{
     String USER = "serial";
-    String USERS = {"serial", "root", "http"};
-    String PASSWORDS = {"", "root", "http"};
+    String USERS[3] = {"serial", "root", "http"};
+    String PASSWORDS[3] = {"", "root", "http"};
     String HOSTNAME = "OPTA";
     char PERMISSION = '#'; //# = Administrador e $ = usuário padrão
     String shell_string = USER + "@" + HOSTNAME + "~" + String(PERMISSION) + ">> ";
@@ -445,7 +446,7 @@ class modbusSensor{
 public:
     //construtor
     modbusSensor(uint8_t address, uint32_t baudrate, String name, String location, uint8_t attempts){
-      this->attempts = (attempts != NULL && attempts != 0) attempts : this->attempts;
+      this->attempts = (attempts != NULL && attempts != 0) ? attempts : this->attempts;
       this->sensor_name = name;
       this->sensor_location = location;
       this->MODBUS_ADDRESS = address;
@@ -458,7 +459,7 @@ public:
         log::print("Integrated RTU initializaed", "NOTHING", LOG_LEVEL::DEBUG);
         return true;
       }else{
-        log::print("Integrated RTU can't initialize", "FISICAL ERROR!", LOG_LEVEL::FATAL);
+        log::print("Integrated RTU can't initialize", "FISICAL ERROR!", LOG_LEVEL::CRITICAL);
         return false;
       }
     }
@@ -517,8 +518,8 @@ public:
         return process_measure(m);
     }
 
-    double getCurrentPhase2(){
-        Measure m = sensor.getCurrentPhase2(MODBUS_ADDRESS, attempts);
+    double getCurrentPhase3(){
+        Measure m = sensor.getCurrentPhase3(MODBUS_ADDRESS, attempts);
 
         return process_measure(m);
     }
@@ -678,27 +679,27 @@ private:
     //número de tentativas de leitura/escrita antes de retorno de erro
     uint8_t attempts=3;
     //variável endereço modbus
-    constexpr uint8_t MODBUS_ADDRESS;
+    uint8_t MODBUS_ADDRESS;
 
     //função de tratamento de medição
     double process_measure(Measure valor){
         if(valor.isReadError()){
-            log::print("Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::ERROR);
+            log::print("Finder 7M38 read error reported on sensor: ", String(MODBUS_ADDRESS), log::LOG_LEVEL::ERROR);
             return NAN;
         }
 
         //tratamento de erros de leitura de mantissa e expoente
-        switch(valor){
+        switch(valor.getErrorCode()){
             case INVALID_MANTISSA:
-                log::print("INVALID MANTISSA - Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::ERROR);
+                log::print("INVALID MANTISSA - Finder 7M38 read error reported on sensor: ", String(MODBUS_ADDRESS), log::LOG_LEVEL::ERROR);
                 return NAN;
             break;
             case INVALID_EXPONENT:
-                log::print("INVALID EXPONENT - Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::ERROR);
+                log::print("INVALID EXPONENT - Finder 7M38 read error reported on sensor: ", String(MODBUS_ADDRESS), log::LOG_LEVEL::ERROR);
                 return NAN;
             break;
             case INVALID_READ:
-                log::print("GENERIC INVALID READ - Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::FATAL);
+                log::print("GENERIC INVALID READ - Finder 7M38 read error reported on sensor: ", String(MODBUS_ADDRESS), log::LOG_LEVEL::CRITICAL);
                 return NAN;
             break;
         }
@@ -706,7 +707,7 @@ private:
         //em caso de sucesso na leitura, retorna o valor convertido para double
         return (double)valor.mantissa() * pow(10.0, valor.exponent());
     }
-}
+};
 
 //Orquestrador de tarefas
 scheduler::LogicalTimedThread task_manager(250);
