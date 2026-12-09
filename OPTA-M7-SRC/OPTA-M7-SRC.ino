@@ -468,31 +468,19 @@ public:
     double getVoltagePhase1(){
         Measure m = sensor.getVoltagePhase1(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getVoltagePhase2(){
         Measure m = sensor.getVoltagePhase2(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
     
     double getVoltagePhase3(){
         Measure m = sensor.getVoltagePhase3(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Tensão entre fases (Vlx a Vly)
@@ -500,31 +488,19 @@ public:
     double getVoltagePhase12(){
         Measure m = sensor.getVoltagePhase12(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getVoltagePhase23(){
         Measure m = sensor.getVoltagePhase23(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getVoltagePhase31(){
         Measure m = sensor.getVoltagePhase31(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Correntes (A)
@@ -532,31 +508,19 @@ public:
     double getCurrentPhase1(){
         Measure m = sensor.getCurrentPhase1(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getCurrentPhase2(){
         Measure m = sensor.getCurrentPhase2(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getCurrentPhase2(){
         Measure m = sensor.getCurrentPhase2(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Potência e frequência total
@@ -564,41 +528,25 @@ public:
     double getReactivePowerTotal(){
         Measure m = sensor.getReactivePowerTotal(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getApparentPowerTotal(){
         Measure m = sensor.getApparentPowerTotal(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getPowerFactorTotal(){
         Measure m = sensor.getPowerFactorTotal(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getFrequency(){
         Measure m = sensor.getFrequency(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Potências ativas e Fator de Potência
@@ -606,41 +554,25 @@ public:
     double getActivePowerTotal(){
         Measure m = sensor.getActivePowerTotal(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getActivePowerPhase1(){
         Measure m = sensor.getActivePowerPhase1(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getActivePowerPhase2(){
         Measure m = sensor.getActivePowerPhase2(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getActivePowerPhase3(){
         Measure m = sensor.getActivePowerPhase3(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Potências reativas por fase (var)
@@ -648,31 +580,19 @@ public:
     double getReactivePowerPhase1(){
         Measure m = sensor.getReactivePowerPhase1(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getReactivePowerPhase2(){
         Measure m = sensor.getReactivePowerPhase2(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getReactivePowerPhase3(){
         Measure m = sensor.getReactivePowerPhase3(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Potências aparentes por fase (va)
@@ -680,31 +600,19 @@ public:
     double getApparentPowerPhase1(){
         Measure m = sensor.getApparentPowerPhase1(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getApparentPowerPhase2(){
         Measure m = sensor.getApparentPowerPhase2(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getApparentPowerPhase3(){
         Measure m = sensor.getApparentPowerPhase3(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Distorção Harmônica Total das Tensões (%)
@@ -712,31 +620,19 @@ public:
     double getVoltagePhase1THD(){
         Measure m = sensor.getVoltagePhase1THD(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getVoltagePhase2THD(){
         Measure m = sensor.getVoltagePhase2THD(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getVoltagePhase3THD(){
         Measure m = sensor.getVoltagePhase3THD(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Distorção Harmônica Total das Correntes (%)
@@ -744,31 +640,19 @@ public:
     double getCurrentPhase1THD(){
         Measure m = sensor.getCurrentPhase1THD(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     double getCurrentPhase2THD(){
         Measure m = sensor.getCurrentPhase2THD(MODBUS_ADDRESS, attempts);
-
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        
+        return process_measure(m);
     }
 
     double getCurrentPhase3THD(){
         Measure m = sensor.getCurrentPhase3THD(MODBUS_ADDRESS, attempts);
 
-        if(m.isReadError()){
-            return NAN;
-        }
-
-        return (double)m.mantissa() * pow(10.0, m.exponent());
+        return process_measure(m);
     }
 
     // Totalizadores de Energia
@@ -776,6 +660,9 @@ public:
     energia_ativa_importada REAL,   -- kWh
     energia_ativa_exportada REAL,   -- kWh
     energia_reativa_total REAL,     -- kvarh
+
+    // Coeficientes de Tarifa
+
     tarifa_ativa INTEGER,           -- Coeficiente de tarifa ativa
     */
 
@@ -792,6 +679,33 @@ private:
     uint8_t attempts=3;
     //variável endereço modbus
     constexpr uint8_t MODBUS_ADDRESS;
+
+    //função de tratamento de medição
+    double process_measure(Measure valor){
+        if(valor.isReadError()){
+            log::print("Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::ERROR);
+            return NAN;
+        }
+
+        //tratamento de erros de leitura de mantissa e expoente
+        switch(valor){
+            case INVALID_MANTISSA:
+                log::print("INVALID MANTISSA - Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::ERROR);
+                return NAN;
+            break;
+            case INVALID_EXPONENT:
+                log::print("INVALID EXPONENT - Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::ERROR);
+                return NAN;
+            break;
+            case INVALID_READ:
+                log::print("GENERIC INVALID READ - Finder 7M38 read error reported on sensor: ", MODBUS_ADDRESS, log::LOG_LEVEL::FATAL);
+                return NAN;
+            break;
+        }
+
+        //em caso de sucesso na leitura, retorna o valor convertido para double
+        return (double)valor.mantissa() * pow(10.0, valor.exponent());
+    }
 }
 
 //Orquestrador de tarefas
@@ -803,7 +717,7 @@ void setup(){
 
     //inicialização do Little File System
     if(!LittleFS.begin(true)){
-        Serial.println("Erro fatal ao montar o LittleFS"d);
+        //Serial.println("Erro fatal ao montar o LittleFS"d);
         return;
     }
 }
