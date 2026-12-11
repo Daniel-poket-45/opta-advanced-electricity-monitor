@@ -737,14 +737,14 @@ private:
 scheduler::LogicalTimedThread heartbeat(5000);
 
 //objeto de sensor
-modbusSensor FEA1();
+modbusSensor FEA1(33, 115200, "Analisador da sala maker", "Laboratório Maker", 5);
 
 void setup(){
     Serial.begin(115200);
     pinMode(LED_BUILTIN, OUTPUT);
 
     //não tira o void porque ele descarta o valor retornado pela função isReady(), sim isso é necessário
-    (void)FEA1.isReady(33, 115200, "Analisador da sala maker", "Laboratório Maker", 5);
+    (void)FEA1.isReady();
 
     //inicialização do Little File System
     /*if(!LittleFS.begin(true)){
