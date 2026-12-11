@@ -1,57 +1,19 @@
 //reconstrução da biblioteca original da STM
 //Porque este arquivo existe? o Mbed OS entra em race condition com a arduino core, por isso reconstruí
 //Facilitar a vida do programador futuro, não edite este arquivo em hipótese alguma
+// RTC do Arduino Opta (Mbed OS) com a mesma interface da STM32RTC.
+// Mantém a hora sem fuso: o que for gravado é o que será lido.
+#pragma once
 #include <Arduino.h>
-#include <mbed_mktime.h>
+#include <mbed.h>
+#include <cstdint>
 #include <time.h>
 
 class STM32RTC {
 public:
-    enum Source_Clock {
-        LSI_CLOCK,
-        LSE_CLOCK,
-        HSE_CLOCK
-    };
+    enum Source_Clock { LSI_CLOCK, LSE_CLOCK, HSE_CLOCK };
+    enum Hour_Format  { HOUR_12, HOUR_24 };
 
-    enum Hour_Format {
-        HOUR_12,
-        HOUR_24
-    };
-
-private:
-    STM32RTC() {
-        // Garante que o RTC comece em uma data valida (01/01/2000) caso esteja zerado
-        if (time(NULL) < 946684800) {
-            struct tm t = {0};
-            t.tm_year = 100; // 2000
-            t.tm_mon  = 0;   // Janeiro
-            t.tm_mday = 1;   // Dia 1
-            save_tm(t);
-        }
-    }
-
-    struct tm now_tm() {
-        time_t now = time(NULL);
-        struct tm* ptr = localtime(&now);
-        if (ptr != NULL) {
-            return *ptr;
-        }
-        struct tm fallback = {0};
-        fallback.tm_year = 100;
-        fallback.tm_mday = 1;
-        return fallback;
-    }
-
-    void save_tm(struct tm& t) {
-        t.tm_isdst = -1; // Deixa o sistema calcular horario de verao/padrao sem deslocar horas
-        time_t timestamp = mktime(&t);
-        if (timestamp != (time_t)-1) {
-            set_time(timestamp);
-        }
-    }
-
-public:
-    // Impede copias da instancia Singleton
     STM32RTC(const STM32RTC&) = delete;
     void operator=(const STM32RTC&) = delete;
 
@@ -60,103 +22,103 @@ public:
         return instance;
     }
 
-    // Metodos de inicializacao compatíveis com STM32RTC
-    void begin(bool resetTime = false, Hour_Format format = HOUR_24) {
-        (void)format;
-        if (resetTime) {
-            struct tm t = {0};
-            t.tm_year = 100;
-            t.tm_mon  = 0;
-            t.tm_mday = 1;
-            save_tm(t);
-        }
+    // Opcionais: o relógio já funciona sem chamar nenhum dos dois
+    void begin(bool resetTime = false, Hour_Format = HOUR_24) { // somente 24h
+        if (resetTime) setEpoch(INICIO_2000);
+    }
+    void setClockSource(Source_Clock) {} // o Mbed já cuida do oscilador
+
+    // Data e hora completas em uma única leitura
+    struct tm now() {
+        time_t ts = time(NULL);
+        struct tm t = {};
+        localtime_r(&ts, &t); // não usa buffer compartilhado
+        return t;
     }
 
-    void setClockSource(Source_Clock source) {
-        (void)source; // O Mbed OS do Opta ja gerencia o oscilador automaticamente
+    // Ano 0-99, mês 1-12, dia da semana 1 (segunda) a 7 (domingo)
+    uint8_t getDay()     { return now().tm_mday; }
+    uint8_t getMonth()   { return now().tm_mon + 1; }
+    uint8_t getYear()    { return now().tm_year - 100; }
+    uint8_t getWeekDay() { int w = now().tm_wday; return w == 0 ? 7 : w; }
+    uint8_t getHours()   { return now().tm_hour; }
+    uint8_t getMinutes() { return now().tm_min; }
+    uint8_t getSeconds() { return now().tm_sec; }
+
+    // Setters retornam false e não mexem no relógio se a data não existir
+    bool setYear(uint16_t v)   { return setField(0, v); } // 26 ou 2026
+    bool setMonth(uint8_t v)   { return setField(1, v); }
+    bool setDay(uint8_t v)     { return setField(2, v); }
+    bool setHours(uint8_t v)   { return setField(3, v); }
+    bool setMinutes(uint8_t v) { return setField(4, v); }
+    bool setSeconds(uint8_t v) { return setField(5, v); }
+    void setWeekDay(uint8_t)   {} // calculado a partir da data
+
+    bool setTime(uint8_t h, uint8_t m, uint8_t s) {
+        _mutex.lock();
+        struct tm t = now();
+        bool ok = write(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, h, m, s);
+        _mutex.unlock();
+        return ok;
     }
 
-    // Getters (retornam no exato formato da STM32RTC: ano 00-99, mes 1-12, dia 1-31)
-    uint8_t getDay()     { return (uint8_t)now_tm().tm_mday; }
-    uint8_t getMonth()   { return (uint8_t)(now_tm().tm_mon + 1); }
-    uint8_t getYear()    { return (uint8_t)(now_tm().tm_year - 100); }
-    uint8_t getWeekDay() { return (uint8_t)(now_tm().tm_wday == 0 ? 7 : now_tm().tm_wday); }
-    uint8_t getHours()   { return (uint8_t)now_tm().tm_hour; }
-    uint8_t getMinutes() { return (uint8_t)now_tm().tm_min; }
-    uint8_t getSeconds() { return (uint8_t)now_tm().tm_sec; }
-
-    // Setters individuais
-    void setDay(uint8_t day) {
-        struct tm t = now_tm();
-        t.tm_mday = day;
-        save_tm(t);
+    bool setDate(uint8_t day, uint8_t month, uint16_t year) {
+        _mutex.lock();
+        struct tm t = now();
+        bool ok = write(year, month, day, t.tm_hour, t.tm_min, t.tm_sec);
+        _mutex.unlock();
+        return ok;
+    }
+    bool setDate(uint8_t /*weekDay*/, uint8_t day, uint8_t month, uint16_t year) {
+        return setDate(day, month, year);
     }
 
-    void setMonth(uint8_t month) {
-        struct tm t = now_tm();
-        t.tm_mon = (month > 0) ? (month - 1) : 0;
-        save_tm(t);
-    }
-
-    void setYear(uint8_t year) {
-        struct tm t = now_tm();
-        // Aceita tanto 26 quanto 2026 caso voce passe o ano cheio
-        t.tm_year = (year >= 100) ? (year - 1900) : (year + 100);
-        save_tm(t);
-    }
-
-    void setWeekDay(uint8_t weekDay) {
-        struct tm t = now_tm();
-        t.tm_wday = (weekDay == 7) ? 0 : weekDay;
-        save_tm(t);
-    }
-
-    void setHours(uint8_t hours) {
-        struct tm t = now_tm();
-        t.tm_hour = hours;
-        save_tm(t);
-    }
-
-    void setMinutes(uint8_t minutes) {
-        struct tm t = now_tm();
-        t.tm_min = minutes;
-        save_tm(t);
-    }
-
-    void setSeconds(uint8_t seconds) {
-        struct tm t = now_tm();
-        t.tm_sec = seconds;
-        save_tm(t);
-    }
-
-    // Setters em bloco (caso voce use setDate ou setTime em alguma parte do codigo)
-    void setTime(uint8_t hours, uint8_t minutes, uint8_t seconds) {
-        struct tm t = now_tm();
-        t.tm_hour = hours;
-        t.tm_min  = minutes;
-        t.tm_sec  = seconds;
-        save_tm(t);
-    }
-
-    void setDate(uint8_t day, uint8_t month, uint8_t year) {
-        struct tm t = now_tm();
-        t.tm_mday = day;
-        t.tm_mon  = (month > 0) ? (month - 1) : 0;
-        t.tm_year = (year >= 100) ? (year - 1900) : (year + 100);
-        save_tm(t);
-    }
-
-    void setDate(uint8_t weekDay, uint8_t day, uint8_t month, uint8_t year) {
-        (void)weekDay;
-        setDate(day, month, year);
-    }
-
-    // Compatibilidade com Epoch Unix (util para NTP)
-    uint32_t getEpoch() {
-        return (uint32_t)time(NULL);
-    }
-
+    uint32_t getEpoch() { return (uint32_t)time(NULL); }
     void setEpoch(uint32_t epoch) {
+        _mutex.lock();
         set_time((time_t)epoch);
+        _mutex.unlock();
+    }
+
+private:
+    static const uint32_t INICIO_2000 = 946684800UL; // 01/01/2000 00:00:00
+    rtos::Mutex _mutex;
+
+    // Relógio zerado (primeira vez ou muito tempo sem energia): vai para 2000
+    STM32RTC() {
+        if (time(NULL) < (time_t)INICIO_2000) set_time(INICIO_2000);
+    }
+
+    bool setField(int field, int value) {
+        _mutex.lock();
+        struct tm t = now();
+        int v[6] = { t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
+                     t.tm_hour, t.tm_min, t.tm_sec };
+        v[field] = value;
+        bool ok = write(v[0], v[1], v[2], v[3], v[4], v[5]);
+        _mutex.unlock();
+        return ok;
+    }
+
+    static bool write(int year, int month, int day, int h, int m, int s) {
+        static const uint8_t dias[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+        if (year >= 0 && year < 100) year += 2000;
+        // 2037: limite seguro caso time_t tenha 32 bits
+        if (year < 2000 || year > 2037 || month < 1 || month > 12) return false;
+        int maxDay = dias[month - 1] + (month == 2 && year % 4 == 0 ? 1 : 0);
+        if (day < 1 || day > maxDay) return false;
+        if (h < 0 || h > 23 || m < 0 || m > 59 || s < 0 || s > 59) return false;
+
+        struct tm t = {};
+        t.tm_year = year - 1900;
+        t.tm_mon  = month - 1;
+        t.tm_mday = day;
+        t.tm_hour = h;
+        t.tm_min  = m;
+        t.tm_sec  = s;
+        time_t ts = mktime(&t);
+        if (ts == (time_t)-1) return false;
+        set_time(ts);
+        return true;
     }
 };
